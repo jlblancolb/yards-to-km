@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.2 (2026-12-09)
+
+- Much lighter on performance: the UI text check that runs every 10 seconds
+  now skips frames that haven't changed since the last one, instead of looking
+  inside every frame again. Before, each check showed up as about 110 slow
+  game frames (over 1 ms) per 30 seconds in Forever's addon profiler.
+- `/ytk scan` still checks every frame.
+
 ## 1.3.1 (2026-11-14)
 
 - WoW Forever: spell tooltips no longer flip back to yards (such as

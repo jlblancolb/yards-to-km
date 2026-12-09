@@ -4,6 +4,9 @@ local convertingFontStrings = setmetatable({}, { __mode = "k" })
 local originalTexts = setmetatable({}, { __mode = "k" })
 local displayedTexts = setmetatable({}, { __mode = "k" })
 local hookedTooltips = setmetatable({}, { __mode = "k" })
+-- Regions each frame had at its last scan. Regions are never destroyed, so a frame
+-- whose count hasn't changed has nothing new to hook and the rescan skips it.
+local scannedRegionCounts = setmetatable({}, { __mode = "k" })
 local settingsControls = {}
 local settingsCategory
 local openSettingsAfterCombat = false
@@ -280,6 +283,20 @@ local function HookFrameRegions(frame)
     HookRegions(frame:GetRegions())
 end
 
+-- Hooks a frame's regions only when it is new or has gained regions since its
+-- last scan: one cheap count per frame instead of a type check per region, which
+-- made every 10-second rescan cost about as much as the first.
+local function ScanFrame(frame)
+    local ok, count = pcall(frame.GetNumRegions, frame)
+    if ok and type(count) == "number" and scannedRegionCounts[frame] == count then
+        return
+    end
+    HookTooltip(frame)
+    if pcall(HookFrameRegions, frame) and ok and type(count) == "number" then
+        scannedRegionCounts[frame] = count
+    end
+end
+
 -- A full pass over every frame can exceed WoW's per-script time limit ("script
 -- ran too long") when other addons create thousands of frames, so the scan
 -- stops after a short time budget and resumes on the next game frame. Frames
@@ -292,8 +309,7 @@ local function ContinueScan()
     local frame = nextScanFrame
     while frame do
         if not IsForbidden(frame) then
-            HookTooltip(frame)
-            pcall(HookFrameRegions, frame)
+            ScanFrame(frame)
         end
         frame = EnumerateFrames(frame)
         if frame and started and C_Timer.After and debugprofilestop() - started > SCAN_BUDGET_MS then
@@ -545,6 +561,11 @@ SlashCmdList.YARDSTOKM = function(message)
             end
         end
     elseif command == "scan" then
+        -- A manual scan looks at every frame again, changed or not (one already
+        -- running just carries on).
+        if not nextScanFrame then
+            for frame in pairs(scannedRegionCounts) do scannedRegionCounts[frame] = nil end
+        end
         ScanFrames()
         PrintStatus("scanning UI text.")
     else
