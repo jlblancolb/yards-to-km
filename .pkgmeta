@@ -5,6 +5,7 @@ ignore:
   - scripts
   - dist
   - CONTRIBUTING.md
+  - PLAN.md
 
 enable-nolib-creation: no
 
