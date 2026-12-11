@@ -4,6 +4,7 @@ ignore:
   - tests
   - scripts
   - dist
+  - media
   - CONTRIBUTING.md
   - PLAN.md
 

@@ -92,5 +92,6 @@ Frame OnUpdate scripts only run while a tooltip is shown, so polling already sto
 - [x] **Re-measure (2026-12-09, Forever, 30 s, Numy):** 1.3.1 → 1.3.2: total 439 → 181 ms, avg 0.131 → 0.072 ms, 15.5% → 7.6% of addon time, frames over 1 ms 110 → 45, none over 5 ms, peak ~4 ms. The rest is the walk over every frame (one `GetNumRegions` each) plus tooltip polling. Next step if ever needed: walk only frames created since the last pass (`EnumerateFrames` from the last one) with a rare full pass
 - [ ] **Combat queue:** defer non-tooltip rewrites until `PLAYER_REGEN_ENABLED` if taint shows up
 - [ ] **Tooltips-only option:** advanced setting for players who want zero risk
+- [x] **Package and forms match the other addons:** `PLAN.md` and `media` left out of the CurseForge package; current version in the bug form example (2026-12-11)
 - [ ] **Other storefronts:** Wago Addons and WoWInterface uploads
 - [x] **Update CI actions:** `actions/checkout` v7.0.1 and `actions/upload-artifact` v7.0.2 on Node.js 24, merged in [#2](https://github.com/jlblancolb/yards-to-km/pull/2) (2026-11-05)
